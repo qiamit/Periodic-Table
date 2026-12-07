@@ -19,7 +19,14 @@
         <h1 id="txtAppTitle">QI Periodic Table</h1>
       </div>
 
-      <!-- Unified View Switcher Dropdown (Periodic Table Default) -->
+      <!-- 1. Search Bar FIRST -->
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="globalSearch" autocomplete="off" placeholder="Search element, symbol, #, or compound (NaOH, Fe)..." />
+        <div class="search-dropdown hidden" id="searchDropdown"></div>
+      </div>
+
+      <!-- 2. Periodic Table / View Switcher Dropdown SECOND -->
       <div class="dropdown-wrap" id="viewDropdownWrap">
         <button type="button" class="dropdown-trigger nav-dropdown-trigger" id="viewDropdownBtn" aria-haspopup="listbox" aria-expanded="false">
           <span id="viewDropdownIcon">⚛️</span>
@@ -42,11 +49,16 @@
         </div>
       </div>
 
-      <!-- Inline Search Bar on the Same Row -->
-      <div class="search-wrap">
-        <span class="search-icon">🔍</span>
-        <input type="text" id="globalSearch" autocomplete="off" placeholder="Search element, symbol, #, or compound (NaOH, Fe)..." />
-        <div class="search-dropdown hidden" id="searchDropdown"></div>
+      <!-- 3. All Categories Dropdown THIRD (Default: All Categories) -->
+      <div class="dropdown-wrap" id="categoryDropdownWrap">
+        <button type="button" class="dropdown-trigger" id="categoryDropdownBtn" aria-haspopup="listbox" aria-expanded="false">
+          <span class="cat-dot" id="categoryDropdownDot" style="background:var(--accent)"></span>
+          <span id="categoryDropdownLabel">All Categories</span>
+          <span class="dd-caret">▾</span>
+        </button>
+        <div class="dropdown-menu hidden" id="categoryDropdownMenu" role="listbox">
+          <!-- Populated dynamically with All Categories + 10 IUPAC Categories & Counts -->
+        </div>
       </div>
 
       <!-- Right Controls -->
@@ -168,9 +180,6 @@
         </div>
       </div>
 
-      <!-- Category Filter Chips -->
-      <div class="category-bar" id="categoryBar"></div>
-
       <!-- Periodic Table Scroll Wrapper -->
       <div class="ptable-wrapper">
         <div class="ptable-grid" id="ptableGrid">
@@ -291,6 +300,7 @@
         <button class="modal-tab" data-mtab="molecular" id="mTabMolecular">Atomic &amp; Molecular History</button>
         <button class="modal-tab" data-mtab="history" id="mTabHistory">Discovery &amp; Etymology</button>
         <button class="modal-tab" data-mtab="compounds" id="mTabCompounds">Compounds &amp; Uses</button>
+        <button class="modal-tab" data-mtab="reactivity" id="mTabReactivity">Reactivity &amp; Conditions</button>
       </div>
 
       <div class="modal-body" id="modalBody"></div>

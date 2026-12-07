@@ -1640,4 +1640,5 @@
   window.PTApp.LAB_PRESETS = LAB_PRESETS;
   window.PTApp.analyzeLabSelection = analyzeLabSelection;
   window.PTApp.evaluateConditions = evaluateConditions;
+  window.PTApp.predictBinaryCompounds = predictBinaryCompounds;
 })();

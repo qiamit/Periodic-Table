@@ -122,7 +122,8 @@
       mTabOverview: "tabOverview",
       mTabMolecular: "tabMolecular",
       mTabHistory: "tabHistory",
-      mTabCompounds: "tabCompounds"
+      mTabCompounds: "tabCompounds",
+      mTabReactivity: "tabReactivity"
     };
     Object.keys(map).forEach(id => {
       const el = document.getElementById(id);
@@ -138,7 +139,7 @@
   }
 
   function closeAllDropdowns(exceptId) {
-    ["viewDropdownMenu", "presetDropdownMenu", "stateDropdownMenu"].forEach(id => {
+    ["viewDropdownMenu", "categoryDropdownMenu", "presetDropdownMenu", "stateDropdownMenu"].forEach(id => {
       if (id === exceptId) return;
       const menu = document.getElementById(id);
       if (menu) menu.classList.add("hidden");
@@ -203,19 +204,42 @@
   }
 
   function renderCategoryBar() {
-    const bar = document.getElementById("categoryBar");
+    const menu = document.getElementById("categoryDropdownMenu");
+    const lbl = document.getElementById("categoryDropdownLabel");
+    const dot = document.getElementById("categoryDropdownDot");
+    const btn = document.getElementById("categoryDropdownBtn");
+    if (!menu) return;
+
+    const catCounts = {};
+    PT.ELEMENTS.forEach(el => { catCounts[el.cat] = (catCounts[el.cat] || 0) + 1; });
+
     const allActive = state.categoryFilter === null ? "active" : "";
-    let html = `<button class="cat-chip ${allActive}" data-cat="">${esc(t("allCategories"))}</button>`;
+    let html = `<button type="button" class="dd-option ${allActive}" data-cat="">
+      <span class="dd-opt-left"><span class="cat-dot" style="background:var(--accent)"></span> ${esc(t("allCategories"))}</span>
+      <strong class="dd-count">118</strong>
+    </button>`;
+
     Object.keys(PT.CATEGORIES).forEach(slug => {
       const c = PT.CATEGORIES[slug];
       const act = state.categoryFilter === slug ? "active" : "";
       const label = state.lang === "hi" ? c.hi : c.en;
-      html += `<button class="cat-chip ${act}" data-cat="${slug}">
-        <span class="cat-dot" style="background:${c.color}"></span>
-        ${esc(label)}
+      html += `<button type="button" class="dd-option ${act}" data-cat="${slug}">
+        <span class="dd-opt-left"><span class="cat-dot" style="background:${c.color}"></span> ${esc(label)}</span>
+        <strong class="dd-count">${catCounts[slug] || 0}</strong>
       </button>`;
     });
-    bar.innerHTML = html;
+    menu.innerHTML = html;
+
+    if (state.categoryFilter && PT.CATEGORIES[state.categoryFilter]) {
+      const c = PT.CATEGORIES[state.categoryFilter];
+      if (lbl) lbl.textContent = state.lang === "hi" ? c.hi : c.en;
+      if (dot) dot.style.background = c.color;
+      if (btn) btn.classList.add("has-filter");
+    } else {
+      if (lbl) lbl.textContent = t("allCategories");
+      if (dot) dot.style.background = "var(--accent)";
+      if (btn) btn.classList.remove("has-filter");
+    }
   }
 
   function buildPeriodicTableGrid() {
@@ -485,6 +509,8 @@
       renderModalHistory(body, el, prof);
     } else if (state.modalTab === "compounds") {
       renderModalCompounds(body, el);
+    } else if (state.modalTab === "reactivity") {
+      renderModalReactivity(body, el);
     }
   }
 
@@ -520,6 +546,13 @@
           : `Sublimation: At 1 atm, this element sublimes directly from Solid to Gas at ${PT.formatTemp(el.bp, state.tempUnit)}!`)
         : "");
 
+    const valence = el.shells && el.shells.length ? el.shells[el.shells.length - 1] : "—";
+    const liqSpan = (el.mp != null && el.bp != null && !el.sublimes) ? `${Math.round(el.bp - el.mp)} K` : (el.sublimes ? "Sublimes (0 K)" : "—");
+    const stpState = PT.getElementStateAtTemp(el, 298);
+    const nature = ["alkali-metal","alkaline-earth","transition-metal","post-transition","lanthanide","actinide"].includes(el.cat)
+      ? (state.lang === "hi" ? "धातु (Metallic)" : "Metallic")
+      : (el.cat === "metalloid" ? (state.lang === "hi" ? "उपधातु (Semiconductor)" : "Metalloid / Semiconductor") : (state.lang === "hi" ? "अधातु (Nonmetallic)" : "Nonmetallic"));
+
     const usesHtml = (prof.uses || []).map(u => `<li>${esc(u)}</li>`).join("");
 
     body.innerHTML = `
@@ -540,6 +573,15 @@
           <span>${esc(t("boilingPoint"))}: <strong>${esc(PT.formatTemp(el.bp, state.tempUnit))}</strong></span>
           <span>6000 K</span>
         </div>
+        <div class="modal-temp-scrubber">
+          <input type="range" id="modalTempSlider" class="thermal-slider" min="0" max="1000" value="${PT.tempKToSlider(state.tempK)}" aria-label="Test temperature for this element" />
+          <div class="modal-temp-jumps">
+            <button type="button" class="mini-chip" data-mjump="0">0 K</button>
+            <button type="button" class="mini-chip" data-mjump="298">Room (298 K)</button>
+            ${el.mp != null ? `<button type="button" class="mini-chip" data-mjump="${Math.round(el.mp + 2)}">MP (${Math.round(el.mp)} K)</button>` : ""}
+            ${el.bp != null ? `<button type="button" class="mini-chip" data-mjump="${Math.min(6000, Math.round(el.bp + 5))}">BP (${Math.round(el.bp)} K)</button>` : ""}
+          </div>
+        </div>
         ${specialPhaseNote ? `<div class="special-note-box">✨ ${esc(specialPhaseNote)}</div>` : ""}
       </div>
 
@@ -550,6 +592,10 @@
         <div class="prop-item"><span>${esc(t("ionizationEnergy"))}</span><strong>${el.ie != null ? el.ie + " kJ/mol" : "—"}</strong></div>
         <div class="prop-item"><span>${esc(t("atomicRadius"))}</span><strong>${el.rad != null ? el.rad + " pm" : "—"}</strong></div>
         <div class="prop-item"><span>${esc(t("oxidationStates"))}</span><strong>${(el.ox || []).map(v => (v > 0 ? "+" + v : String(v))).join(", ")}</strong></div>
+        <div class="prop-item"><span>${esc(t("valenceElectrons"))}</span><strong>${valence} e⁻ (${esc(el.cfg)})</strong></div>
+        <div class="prop-item"><span>${esc(t("liquidRange"))}</span><strong>${esc(liqSpan)}</strong></div>
+        <div class="prop-item"><span>${esc(t("phaseAtSTP"))}</span><strong>${stateEmoji(stpState)} ${esc(stateLabel(stpState))}</strong></div>
+        <div class="prop-item"><span>${esc(t("metallicNature"))}</span><strong>${esc(nature)}</strong></div>
         <div class="prop-item"><span>${esc(t("crystalStructure"))}</span><strong>${esc(el.crystal)}</strong></div>
         <div class="prop-item"><span>${esc(t("blockGroupPeriod"))}</span><strong>${el.blk} / ${el.grp || "f"} / ${el.per}</strong></div>
       </div>
@@ -565,6 +611,22 @@
         </div>
       </div>
     `;
+
+    const mSlider = document.getElementById("modalTempSlider");
+    if (mSlider) {
+      mSlider.addEventListener("input", (e) => {
+        state.tempK = PT.sliderToTempK(e.target.value);
+        updateTableVisuals();
+        renderElementModal();
+      });
+    }
+    body.querySelectorAll("[data-mjump]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.tempK = Math.max(0, Math.min(6000, Number(btn.dataset.mjump)));
+        updateTableVisuals();
+        renderElementModal();
+      });
+    });
   }
 
   function renderModalMolecular(body, el, prof) {
@@ -641,42 +703,121 @@
 
   function renderModalCompounds(body, el) {
     const related = PT.COMPOUNDS.filter(c => c.elementList.includes(el.sym));
+    const existingIds = new Set(PT.COMPOUNDS.map(c => c.id));
 
-    let listHtml = "";
-    if (related.length === 0) {
-      listHtml = `<div class="empty-box">${esc(t("noCuratedCompounds"))}</div>`;
-    } else {
-      listHtml = `<div class="modal-compounds-grid">` + related.map(c => {
-        const cState = PT.getCompoundStateAtTemp(c, state.tempK);
-        return `
-          <div class="mini-compound-card">
-            <div class="mcc-top">
-              <div>
-                <span class="mcc-formula">${esc(c.formula)}</span>
-                <span class="mcc-common">${esc(c.common)}</span>
-              </div>
-              <span class="pill-badge small state-chip-${cState}">${stateEmoji(cState)} ${esc(stateLabel(cState))}</span>
+    // Auto-generate additional stoichiometric compounds for this element across key chemical partners!
+    const isNonmetal = ["nonmetal", "halogen", "noble-gas"].includes(el.cat);
+    const partnerList = isNonmetal
+      ? ["H", "Na", "K", "Ca", "Mg", "Fe", "Al", "Cu", "C", "O", "F"].filter(s => s !== el.sym)
+      : ["O", "Cl", "F", "Br", "S", "N", "C", "H"].filter(s => s !== el.sym);
+
+    const predictedList = [];
+    const seenPred = new Set(existingIds);
+    if (PT.predictBinaryCompounds) {
+      partnerList.forEach(pSym => {
+        const res = PT.predictBinaryCompounds(el.sym, pSym, seenPred);
+        (res.predictions || []).forEach(p => {
+          if (p.cat === "Metallic Alloy") return;
+          seenPred.add(p.id);
+          predictedList.push(p);
+        });
+      });
+    }
+
+    // Find curated reactions involving this element or any of its compounds
+    const relCompSet = new Set(related.map(c => c.id));
+    const relatedRxns = (PT.REACTIONS || []).filter(r =>
+      r.reactants.includes(el.sym) ||
+      r.reactants.some(x => relCompSet.has(x)) ||
+      (r.products || []).some(x => relCompSet.has(x)) ||
+      (r.altElementSets || []).some(set => set.includes(el.sym))
+    ).slice(0, 6);
+
+    const quickPartners = isNonmetal
+      ? [{ kind: "element", id: "Na" }, { kind: "element", id: "H" }, { kind: "element", id: "O" }, { kind: "element", id: "Fe" }, { kind: "compound", id: "NaOH" }, { kind: "compound", id: "H2O" }]
+      : [{ kind: "element", id: "O" }, { kind: "element", id: "Cl" }, { kind: "element", id: "S" }, { kind: "element", id: "N" }, { kind: "compound", id: "H2O" }, { kind: "compound", id: "HCl" }, { kind: "compound", id: "NaOH" }];
+
+    const quickHtml = quickPartners.filter(p => p.id !== el.sym).map(p =>
+      `<button type="button" class="mini-chip" data-qcomb-kind="${p.kind}" data-qcomb-id="${esc(p.id)}">+ ${esc(p.id)}</button>`
+    ).join("");
+
+    const renderRichCard = (c, isPred) => {
+      const cState = PT.getCompoundStateAtTemp(c, state.tempK);
+      const envText = (c.conditions && c.conditions.env || []).map(id => {
+        const obj = PT.ENVIRONMENTS.find(x => x.id === id);
+        return obj ? `${obj.icon} ${state.lang === "hi" ? obj.hi.split(" (")[0] : obj.en.split(" (")[0]}` : id;
+      }).join(", ");
+
+      return `
+        <div class="mini-compound-card ${isPred ? "pred-card" : ""}">
+          <div class="mcc-top">
+            <div>
+              <span class="mcc-formula">${esc(c.formula)}</span>
+              <span class="mcc-common">${esc(c.common)}</span>
             </div>
-            <div class="mcc-name">${esc(c.name)} <span class="hi-sub">• ${esc(c.hi)}</span></div>
-            <div class="mcc-eq">${esc(c.formationEq)}</div>
-            <p class="mcc-uses"><strong>${esc(t("purposeOfUse"))}:</strong> ${esc(c.uses)}</p>
-            <div class="mcc-foot">
-              <span class="muted-small">${c.molarMass} g/mol • ${esc(c.bond)}</span>
-              <button class="text-btn accent" data-react-compound="${esc(c.id)}">${esc(t("openInLab"))}</button>
+            <div style="display:flex;gap:5px;flex-wrap:wrap">
+              <span class="pill-badge small state-chip-${cState}">${stateEmoji(cState)} ${esc(stateLabel(cState))}</span>
+              <span class="pill-badge small muted">${isPred ? esc(t("predictedBadge")) : esc(t("curatedBadge"))}</span>
             </div>
           </div>
-        `;
-      }).join("") + `</div>`;
-    }
+          <div class="mcc-name">${esc(c.name)} <span class="hi-sub">• ${esc(c.hi)}</span></div>
+          <div class="mcc-eq">${esc(c.formationEq)}</div>
+          <div class="mcc-meta-strip">
+            <span><strong>${esc(t("molarMass"))}:</strong> ${c.molarMass} g/mol</span>
+            <span><strong>${esc(t("bondType"))}:</strong> ${esc(c.bond)}</span>
+            <span><strong>${esc(t("geometry"))}:</strong> ${esc(c.geometry)}</span>
+            <span><strong>MP/BP:</strong> ${esc(PT.formatTemp(c.mp, state.tempUnit))} / ${esc(PT.formatTemp(c.bp, state.tempUnit))}</span>
+            <span><strong>${esc(t("acidBase"))}:</strong> ${esc(c.ph)}</span>
+            ${c.conditions ? `<span><strong>${esc(t("condRequired"))}:</strong> ${esc(PT.formatTemp(c.conditions.minT, state.tempUnit))}–${esc(PT.formatTemp(c.conditions.maxT, state.tempUnit))} (${envText})</span>` : ""}
+          </div>
+          <p class="mcc-uses"><strong>🎯 ${esc(t("purposeOfUse"))}:</strong> ${esc(c.uses)}</p>
+          <div class="mcc-foot">
+            <span class="muted-small">🛡️ ${esc(c.safety)}</span>
+            ${!isPred
+              ? `<button class="text-btn accent" data-react-compound="${esc(c.id)}">${esc(t("openInLab"))}</button>`
+              : `<button class="text-btn accent" data-pred-lab="${esc((c.elementList || []).join(","))}">${esc(t("openInLab"))}</button>`}
+          </div>
+        </div>
+      `;
+    };
+
+    const curatedHtml = related.length > 0
+      ? `<div class="modal-sec-label">✅ ${esc(t("verifiedCompounds"))} (${related.length})</div>
+         <div class="modal-compounds-grid">${related.map(c => renderRichCard(c, false)).join("")}</div>`
+      : "";
+
+    const predictedHtml = predictedList.length > 0
+      ? `<div class="modal-sec-label" style="margin-top:16px">🔬 ${esc(t("predictedCompounds"))} (${predictedList.length})</div>
+         <div class="modal-compounds-grid">${predictedList.slice(0, 10).map(c => renderRichCard(c, true)).join("")}</div>`
+      : (related.length === 0 ? `<div class="empty-box">${esc(t("noCuratedCompounds"))}</div>` : "");
+
+    const rxnsHtml = relatedRxns.length > 0
+      ? `<div class="modal-sec-label" style="margin-top:16px">⚡ ${esc(t("elementReactions"))} ${esc(el.name)} (${relatedRxns.length})</div>
+         <div class="modal-rxns-list">${relatedRxns.map(r => `
+           <div class="modal-rxn-row">
+             <div>
+               <div class="mr-eq">${esc(r.equation)}</div>
+               <div class="muted-small">${esc(state.lang === "hi" ? r.typeHi : r.type)} • 🌡️ ${esc(PT.formatTemp(r.minT, state.tempUnit))}–${esc(PT.formatTemp(r.maxT, state.tempUnit))} • ${esc(state.lang === "hi" ? r.purposeHi : r.purpose)}</div>
+             </div>
+             <button type="button" class="action-pill small primary" data-sim-rxn="${esc(r.id)}">Simulate →</button>
+           </div>
+         `).join("")}</div>`
+      : "";
 
     body.innerHTML = `
       <div class="modal-comp-header">
-        <h4>🧪 ${esc(t("compoundsForEl"))} ${esc(el.name)} (${el.sym}) — <span>${related.length}</span></h4>
+        <h4>🧪 ${esc(t("compoundsForEl"))} ${esc(el.name)} (${el.sym}) — <span>${related.length + Math.min(10, predictedList.length)}</span></h4>
         <button class="action-pill primary small" id="btnExploreElInLab">
           ⚛️ ${state.lang === "hi" ? `${el.sym} को रिएक्शन लैब में खोलें →` : `Combine ${el.sym} in Reaction Lab →`}
         </button>
       </div>
-      ${listHtml}
+      <div class="quick-combine-strip">
+        <span class="muted-small"><strong>⚡ ${esc(t("quickCombine"))} (${el.sym}):</strong></span>
+        ${quickHtml}
+      </div>
+      ${curatedHtml}
+      ${predictedHtml}
+      ${rxnsHtml}
     `;
 
     document.getElementById("btnExploreElInLab").addEventListener("click", () => {
@@ -687,13 +828,157 @@
       switchView("lab");
     });
 
-    body.querySelectorAll("[data-react-compound]").forEach(btn => {
+    body.querySelectorAll("[data-qcomb-id]").forEach(btn => {
       btn.addEventListener("click", () => {
-        const cid = btn.dataset.reactCompound;
-        state.labItems = [{ kind: "compound", id: cid }];
+        state.labItems = [
+          { kind: "element", id: el.sym },
+          { kind: btn.dataset.qcombKind, id: btn.dataset.qcombId }
+        ];
         closeElementModal();
         switchView("lab");
       });
+    });
+
+    body.querySelectorAll("[data-react-compound]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.labItems = [{ kind: "compound", id: btn.dataset.reactCompound }];
+        closeElementModal();
+        switchView("lab");
+      });
+    });
+
+    body.querySelectorAll("[data-pred-lab]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const syms = btn.dataset.predLab.split(",").filter(Boolean);
+        state.labItems = syms.map(s => ({ kind: "element", id: s }));
+        closeElementModal();
+        switchView("lab");
+      });
+    });
+
+    body.querySelectorAll("[data-sim-rxn]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const r = PT.REACTIONS.find(x => x.id === btn.dataset.simRxn);
+        if (!r) return;
+        state.labItems = r.reactants.map(id => ({
+          kind: PT.ELEMENT_BY_SYM[id] ? "element" : "compound",
+          id
+        }));
+        state.labTempK = Math.round(((r.minT || 298) + Math.min(r.maxT || 1000, (r.minT || 298) + 200)) / 2);
+        state.labEnvs = r.reqEnvs && r.reqEnvs.length ? [...r.reqEnvs] : ["air"];
+        closeElementModal();
+        switchView("lab");
+      });
+    });
+  }
+
+  function renderModalReactivity(body, el) {
+    const nobleMetals = new Set(["Au", "Pt", "Ir", "Os", "Rh", "Ru", "Pd", "Ag"]);
+    const amphoteric = new Set(["Al", "Zn", "Be", "Ga", "Sn", "Pb", "Cr", "Sb", "As", "Si", "B", "Ge"]);
+
+    let airDesc, waterDesc, acidDesc, baseDesc, halDesc;
+    if (el.cat === "noble-gas") {
+      airDesc = "Chemically inert in air/O₂ due to closed valence shell; does not oxidize or burn.";
+      waterDesc = "Does not react with water; slightly soluble physically (solubility increases down Group 18).";
+      acidDesc = "Unreactive with all mineral acids, including Aqua Regia.";
+      baseDesc = "Unreactive with aqueous or molten alkalis.";
+      halDesc = ["Xe", "Kr", "Rn"].includes(el.sym)
+        ? "Heavy noble gas — CAN react with Fluorine (F₂) under UV light or high pressure/temp to form XeF₂, XeF₄, KrF₂!"
+        : "Completely inert even toward Fluorine under standard chemical conditions.";
+    } else if (el.cat === "alkali-metal") {
+      airDesc = `Tarnishes instantaneously in air; burns vigorously when heated to form oxides (${el.sym}₂O), peroxides, or superoxides.`;
+      waterDesc = `Reacts violently/exothermically with cold water: 2${el.sym} + 2H₂O → 2${el.sym}OH + H₂↑ (ignites H₂ for K, Rb, Cs!).`;
+      acidDesc = "Reacts explosively with dilute acids liberating H₂ gas and forming soluble +1 salts.";
+      baseDesc = "Forms strongly alkaline hydroxides; reacts with aqueous bases via their water content.";
+      halDesc = `Reacts vigorously with all halogens (F₂, Cl₂, Br₂, I₂) yielding high-melting ionic halides (${el.sym}X).`;
+    } else if (el.cat === "alkaline-earth") {
+      airDesc = `Forms protective basic oxide layer (${el.sym}O) in air; burns with brilliant colored flame when ignited.`;
+      waterDesc = el.sym === "Be"
+        ? "Does not react with water or steam due to tough BeO passivation film."
+        : (el.sym === "Mg" ? "Reacts slowly with cold water, briskly with hot steam to yield MgO + H₂↑." : `Reacts readily with cold water forming ${el.sym}(OH)₂ + H₂↑.`);
+      acidDesc = `Dissolves rapidly in dilute HCl and H₂SO₄ releasing H₂ gas and forming divalent ${el.sym}²⁺ salts.`;
+      baseDesc = el.sym === "Be" ? "Amphoteric — dissolves in hot NaOH forming beryllate [Be(OH)₄]²⁻ + H₂." : "Generally unreactive with strong bases (basic metal).";
+      halDesc = `Combines readily upon warming with halogens to form ionic ${el.sym}X₂ salts.`;
+    } else if (el.cat === "halogen") {
+      airDesc = "Does not burn directly in O₂, though reactive halogen oxides (ClO₂, I₂O₅) form indirectly.";
+      waterDesc = el.sym === "F" ? "Oxidizes water violently producing HF + O₂ + O₃!" : `Disproportionates partially in water to form hydrohalic acid (H${el.sym}) and hypohalous acid (HO${el.sym}).`;
+      acidDesc = "Resists mineral acids; strong oxidizer (reactivity decreases F₂ > Cl₂ > Br₂ > I₂).";
+      baseDesc = `Disproportionates in cold NaOH to bleach/hypohalite (Na${el.sym}O), and in hot NaOH (>340 K) to halate (Na${el.sym}O₃)!`;
+      halDesc = "Forms covalent interhalogen compounds (e.g., ClF₃, BrF₅, ICl) with other halogens.";
+    } else if (el.cat === "nonmetal") {
+      airDesc = el.sym === "O" ? "Supports combustion of nearly all elements; converts to O₃ under UV." : `Burns or oxidizes at elevated temperatures forming covalent acidic/neutral oxides.`;
+      waterDesc = el.sym === "P" ? "Stored under water (white P) to block air ignition; inert to cold water." : "Generally unreactive with pure water at room temperature (dissolves physically).";
+      acidDesc = "Does not displace H₂ from non-oxidizing acids; hot concentrated HNO₃/H₂SO₄ oxidizes C, S, P, Se to oxyacids.";
+      baseDesc = el.sym === "P" || el.sym === "S" ? "Disproportionates in hot concentrated NaOH (e.g., white P yields PH₃ + NaH₂PO₂)." : "Generally unreactive with dilute bases.";
+      halDesc = "Combines directly with F₂/Cl₂ to produce volatile molecular halides (e.g., SF₆, PCl₃, CCl₄, HCl).";
+    } else if (nobleMetals.has(el.sym)) {
+      airDesc = `Extraordinarily noble — resists oxidation and rust in air even at high temperatures!`;
+      waterDesc = "Completely immune to cold water, boiling water, and high-pressure steam.";
+      acidDesc = el.sym === "Ag"
+        ? "Resists HCl, but dissolves in oxidizing HNO₃ (forming AgNO₃) and hot concentrated H₂SO₄."
+        : "Impervious to single mineral acids; Au & Pt dissolve only in synergistic Aqua Regia (1 HNO₃ : 3 HCl)!";
+      baseDesc = "Unreactive with aqueous alkalis (except slow attack by molten NaOH + oxidizers).";
+      halDesc = "Attacked slowly by dry chlorine or fluorine at elevated temperatures forming precious-metal halides.";
+    } else {
+      airDesc = amphoteric.has(el.sym)
+        ? `Forms a dense self-healing passive oxide skin (e.g., ${el.sym === "Cr" ? "Cr₂O₃ — giving stainless steel rust immunity!" : el.sym + " oxide"}) in air; oxidizes faster at high temp.`
+        : `Tarnishes or forms surface oxides when heated in air/O₂ (multiple oxidation states: ${(el.ox || []).join(", ")}).`;
+      waterDesc = "Resistant to cold water; many react with high-temperature steam (>700 K) to form metal oxides + H₂↑.";
+      acidDesc = el.sym === "Cu"
+        ? "Below H in reactivity series — resists dilute HCl, but dissolves in oxidizing HNO₃ and hot H₂SO₄."
+        : `Reacts with dilute HCl/H₂SO₄ releasing H₂ gas (passivated by cold conc. HNO₃ for Cr, Fe, Al!).`;
+      baseDesc = amphoteric.has(el.sym)
+        ? `Amphoteric! Dissolves in hot concentrated NaOH/KOH releasing H₂ and forming complex hydroxo-anions.`
+        : "Generally resistant to aqueous alkali solutions.";
+      halDesc = `Reacts on heating with F₂, Cl₂, and Br₂ to produce colorful coordination/ionic metal halides.`;
+    }
+
+    // Same-group chemical siblings
+    const siblings = el.grp
+      ? PT.ELEMENTS.filter(other => other.grp === el.grp && other.z !== el.z)
+      : PT.ELEMENTS.filter(other => other.cat === el.cat && Math.abs(other.z - el.z) <= 3 && other.z !== el.z);
+
+    const sibHtml = siblings.map(s => `
+      <button type="button" class="sibling-chip" data-jump-el="${s.z}" style="--cat-color:${PT.CATEGORIES[s.cat].color}">
+        <strong>${s.sym}</strong>
+        <span>#${s.z} ${esc(state.lang === "hi" ? s.hi : s.name)}</span>
+      </button>
+    `).join("");
+
+    body.innerHTML = `
+      <div class="reactivity-grid">
+        <div class="react-card">
+          <h4>🌬️ Air / Oxygen (O₂)</h4>
+          <p>${esc(airDesc)}</p>
+        </div>
+        <div class="react-card">
+          <h4>💧 Water &amp; Steam (H₂O)</h4>
+          <p>${esc(waterDesc)}</p>
+        </div>
+        <div class="react-card">
+          <h4>🧪 Acids (HCl / H₂SO₄ / HNO₃)</h4>
+          <p>${esc(acidDesc)}</p>
+        </div>
+        <div class="react-card">
+          <h4>🧼 Alkalis / Bases (NaOH)</h4>
+          <p>${esc(baseDesc)}</p>
+        </div>
+        <div class="react-card full-span">
+          <h4>⚡ Halogens (F₂, Cl₂, Br₂, I₂)</h4>
+          <p>${esc(halDesc)}</p>
+        </div>
+      </div>
+
+      ${siblings.length > 0 ? `
+        <div class="info-card" style="margin-top:14px">
+          <h4>🔗 ${esc(t("groupSiblings"))}</h4>
+          <div class="siblings-row">${sibHtml}</div>
+        </div>
+      ` : ""}
+    `;
+
+    body.querySelectorAll("[data-jump-el]").forEach(btn => {
+      btn.addEventListener("click", () => openElementModal(Number(btn.dataset.jumpEl)));
     });
   }
 
@@ -1352,12 +1637,18 @@
       });
     });
 
-    // Category Bar Filter
-    document.getElementById("categoryBar").addEventListener("click", (e) => {
+    // Category Dropdown Filter (in Top Header)
+    document.getElementById("categoryDropdownBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleDropdown("categoryDropdownMenu");
+    });
+    document.getElementById("categoryDropdownMenu").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-cat]");
       if (!btn) return;
       const cat = btn.dataset.cat || null;
       state.categoryFilter = state.categoryFilter === cat ? null : cat;
+      closeAllDropdowns();
+      if (state.view !== "table") switchView("table");
       renderCategoryBar();
       updateTableVisuals();
     });

@@ -297,9 +297,9 @@ input, select { font-family: inherit; color: inherit; }
 
 .search-wrap {
   position: relative;
-  flex: 1 1 240px;
-  min-width: 170px;
-  max-width: 440px;
+  flex: 1 1 190px;
+  min-width: 150px;
+  max-width: 340px;
 }
 .search-icon {
   position: absolute;
@@ -1100,7 +1100,103 @@ input, select { font-family: inherit; color: inherit; }
   color: var(--text-primary);
 }
 .mcc-uses { margin: 0; font-size: 0.8rem; line-height: 1.48; color: var(--text-secondary); }
-.mcc-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; padding-top: 6px; border-top: 1px solid var(--border-subtle); }
+.mcc-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; padding-top: 6px; border-top: 1px solid var(--border-subtle); gap: 8px; }
+
+.modal-temp-scrubber {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.modal-temp-jumps { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.quick-combine-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  margin-bottom: 14px;
+}
+
+.modal-sec-label {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+  letter-spacing: 0.01em;
+}
+
+.mcc-meta-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  background: var(--bg-surface-solid);
+  padding: 6px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--border-subtle);
+}
+.mini-compound-card.pred-card {
+  border-style: dashed;
+}
+
+.modal-rxns-list { display: flex; flex-direction: column; gap: 8px; }
+.modal-rxn-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--accent);
+}
+.mr-eq {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--accent);
+  margin-bottom: 3px;
+}
+
+.reactivity-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.react-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 13px 15px;
+}
+.react-card.full-span { grid-column: 1 / -1; }
+.react-card h4 { margin: 0 0 6px; font-size: 0.9rem; }
+.react-card p { margin: 0; font-size: 0.84rem; line-height: 1.58; color: var(--text-secondary); }
+
+.siblings-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.sibling-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  border-radius: 9px;
+  border: 1px solid color-mix(in srgb, var(--cat-color) 45%, transparent);
+  background: var(--bg-surface-solid);
+  font-size: 0.78rem;
+  transition: transform 0.14s, border-color 0.14s;
+}
+.sibling-chip strong { color: var(--cat-color); font-size: 0.9rem; }
+.sibling-chip:hover { transform: translateY(-2px); border-color: var(--cat-color); }
 
 .text-btn {
   border: none;

@@ -29,5 +29,21 @@
         "destination": "/index.html"
       }
     ]
+  },
+  "auth": {
+    "providers": {
+      "anonymous": true,
+      "emailPassword": true,
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "QI Periodic Table",
+        "supportEmail": "qicoding1@gmail.com",
+        "authorizedRedirectUris": [
+          "https://periodic-table-a1b2c3.firebaseapp.com/__/auth/handler",
+          "https://periodic-table-a1b2c3.web.app/__/auth/handler",
+          "http://localhost:8765",
+          "http://127.0.0.1:8765"
+        ]
+      }
+    }
   }
 }

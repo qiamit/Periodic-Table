@@ -1064,6 +1064,106 @@
       uses: "Revolutionary WHO Essential chemotherapy drug curing >90% of testicular cancers and treating ovarian, bladder, lung & head-and-neck tumors by cross-linking cancer DNA.",
       safety: "Potent cytotoxic chemotherapy medicine administered strictly by oncologists."
     },
+    // --- CHROMIUM, TITANIUM, NICKEL, COBALT, PHOSPHATE, BORON, LEAD & EXTRA INDUSTRIAL COMPOUNDS ---
+    {
+      id: "K2Cr2O7", formula: "K₂Cr₂O₇", name: "Potassium Dichromate", common: "Dichromate Oxidizer", hi: "पोटैशियम डाइक्रोमेट",
+      elements: { K: 2, Cr: 2, O: 7 }, cat: "Strong Oxidizer", bond: "Ionic + Cr₂O₇²⁻", geometry: "Corner-Sharing Tetrahedra",
+      mp: 671, bp: 773, ph: "Acidic (pH 4 in aq)",
+      formationEq: "2K₂CrO₄(aq) + H₂SO₄(aq) → K₂Cr₂O₇(aq) + K₂SO₄ + H₂O",
+      conditions: { minT: 273, maxT: 550, env: ["aqueous", "acidic"], note: "Shifts reversibly between bright orange dichromate (acidic) and lemon-yellow chromate K₂CrO₄ (alkaline)!" },
+      uses: "Classic breathalyzer alcohol oxidation test (orange Cr⁶⁺ turns emerald-green Cr³⁺!), analytical redox titrations, chrome leather tanning, wood staining, and photographic screen-printing sensitizer.",
+      safety: "TOXIC & CARCINOGENIC hexavalent chromium Cr(VI); powerful oxidizer requiring gloves and eye protection."
+    },
+    {
+      id: "CrO3", formula: "CrO₃", name: "Chromium(VI) Trioxide", common: "Chromic Acid Anhydride", hi: "क्रोमियम ट्राइऑक्साइड",
+      elements: { Cr: 1, O: 3 }, cat: "Acidic Oxide / Oxidizer", bond: "Polymeric Covalent Chains", geometry: "Tetrahedral Chains",
+      mp: 470, bp: 523, ph: "Strongly Acidic in Water (H₂CrO₄)",
+      formationEq: "Na₂Cr₂O₇ + H₂SO₄(conc.) → 2CrO₃(s)↓ + Na₂SO₄ + H₂O",
+      conditions: { minT: 273, maxT: 460, env: ["acidic", "aqueous"], note: "Dark-red hygroscopic needles; decomposes above 470 K releasing O₂ to leave green Cr₂O₃." },
+      uses: "Hard decorative & wear-resistant industrial chrome electroplating (car bumpers, hydraulic pistons, aerospace shafts), anodized aluminum coloring, and Jones oxidation reagent in organic chemistry.",
+      safety: "Highly corrosive, carcinogenic Cr(VI) oxidizer — ignites ethanol on contact!"
+    },
+    {
+      id: "CrCl3", formula: "CrCl₃", name: "Chromium(III) Chloride", common: "Chromic Chloride", hi: "क्रोमियम क्लोराइड",
+      elements: { Cr: 1, Cl: 3 }, cat: "Transition Halide", bond: "Layered Covalent / Ionic", geometry: "Octahedral Layered",
+      mp: 1425, bp: 1573, ph: "Weakly Acidic in Water",
+      formationEq: "2Cr(s) + 3Cl₂(g) —(900 K)→ 2CrCl₃(s)",
+      conditions: { minT: 750, maxT: 1350, env: ["inert", "air"], note: "Famous hydration isomerism: anhydrous CrCl₃ is violet, while hydrated [Cr(H₂O)₆]Cl₃ shifts from violet to pale-green to dark-green!" },
+      uses: "Precursor to organochromium catalysts (ethylene polymerization), wool mordant dyeing, chromizing steel surfaces against corrosion, and coordination chemistry studies.",
+      safety: "Cr(III) is far less toxic than Cr(VI); irritant to eyes and skin."
+    },
+    {
+      id: "TiCl4", formula: "TiCl₄", name: "Titanium Tetrachloride", common: "Tickle / Smoke-Screen Liquid", hi: "टाइटेनियम टेट्राक्लोराइड",
+      elements: { Ti: 1, Cl: 4 }, cat: "Covalent Metal Halide", bond: "Covalent (Molecular Liquid)", geometry: "Tetrahedral",
+      mp: 249, bp: 409.6, ph: "Violently Acidic in Moist Air",
+      formationEq: "TiO₂(s) + 2C(s) + 2Cl₂(g) —(1170 K)→ TiCl₄(g) + 2CO(g)",
+      conditions: { minT: 900, maxT: 1400, env: ["inert"], note: "Kroll Process chlorination; colorless dense liquid that bursts into thick white TiO₂ + HCl smoke on touching humid air!" },
+      uses: "Essential intermediate producing metallic aerospace titanium (Kroll process) & pure white TiO₂ pigment, Ziegler-Natta polypropylene plastic catalyst, and dramatic naval/skywriting white smoke screens.",
+      safety: "Corrosive fuming liquid reacting violently with water to emit HCl gas."
+    },
+    {
+      id: "ZnCl2", formula: "ZnCl₂", name: "Zinc Chloride", common: "Butter of Zinc", hi: "जिंक क्लोराइड",
+      elements: { Zn: 1, Cl: 2 }, cat: "Lewis Acid Halide", bond: "Ionic / Polar Covalent", geometry: "Tetrahedral Network",
+      mp: 563, bp: 1005, ph: "Acidic in Water (pH ~4)",
+      formationEq: "Zn(s) + 2HCl(aq) → ZnCl₂(aq) + H₂(g)↑",
+      conditions: { minT: 273, maxT: 550, env: ["aqueous", "acidic"], note: "Intensely hygroscopic & deliquescent — melts into a puddle just by absorbing air humidity!" },
+      uses: "Soldering flux dissolving metal oxides on copper/brass, dry-cell battery electrolyte, Lucas reagent distinguishing alcohols, textile fireproofing, and activated-carbon pore etching.",
+      safety: "Corrosive to skin and eyes."
+    },
+    {
+      id: "CoCl2", formula: "CoCl₂", name: "Cobalt(II) Chloride", common: "Humidity Indicator Salt", hi: "कोबाल्ट क्लोराइड",
+      elements: { Co: 1, Cl: 2 }, cat: "Hygroscopic Halide", bond: "Ionic / Coordination", geometry: "Octahedral (Hydrated) / Tetrahedral (Anhydrous)",
+      mp: 1008, bp: 1322, ph: "Weakly Acidic",
+      formationEq: "Co(s) + Cl₂(g) —(600 K)→ CoCl₂(s)   |   CoCO₃ + 2HCl → CoCl₂ + H₂O + CO₂",
+      conditions: { minT: 273, maxT: 900, env: ["aqueous", "acidic", "air"], note: "Color-changing hygrometer: sky-BLUE when dry (anhydrous) and vivid PINK when hydrated (CoCl₂·6H₂O)!" },
+      uses: "Moisture-indicating silica-gel desiccant beads, classic 'invisible ink' (appears blue when warmed!), cobalt electroplating, and Vitamin B₁₂ chemistry research.",
+      safety: "Toxic and suspected carcinogen; handle with gloves."
+    },
+    {
+      id: "BN", formula: "BN", name: "Boron Nitride", common: "White Graphite (h-BN) / Borazon (c-BN)", hi: "बोरॉन नाइट्राइड",
+      elements: { B: 1, N: 1 }, cat: "Isoelectronic Ceramic", bond: "Covalent Network", geometry: "Hexagonal Sheets (h-BN) / Cubic Diamond (c-BN)",
+      mp: 3246, bp: 3246, ph: "Chemically Inert",
+      formationEq: "B₂O₃ + 2NH₃ —(1200 K, Inert)→ 2BN(s) + 3H₂O",
+      conditions: { minT: 1150, maxT: 2500, env: ["inert", "highP"], note: "Isoelectronic with Carbon! Hexagonal BN is a slippery white electrical insulator; high pressure (>5 GPa) converts it into Cubic BN — the 2nd hardest material after diamond!" },
+      uses: "High-temperature aerospace dry lubricants, thermal-conducting electrically insulating CPU heat pads, ultra-hard c-BN steel machining tools (works where diamond burns!), cosmetics silky powder, and 2D graphene device substrates.",
+      safety: "Non-toxic and chemically inert."
+    },
+    {
+      id: "Ca3(PO4)2", formula: "Ca₃(PO₄)₂", name: "Calcium Phosphate", common: "Bone Mineral / Tricalcium Phosphate", hi: "कैल्शियम फॉस्फेट",
+      elements: { Ca: 3, P: 2, O: 8 }, cat: "Phosphate Mineral", bond: "Ionic", geometry: "Trigonal / Monoclinic",
+      mp: 1943, bp: 2000, ph: "Insoluble / Weakly Basic",
+      formationEq: "3Ca(OH)₂(aq) + 2H₃PO₄(aq) → Ca₃(PO₄)₂(s)↓ + 6H₂O",
+      conditions: { minT: 273, maxT: 1600, env: ["aqueous", "alkaline"], note: "Primary mineral basis of human bones, tooth enamel (hydroxyapatite), and phosphate rock ore." },
+      uses: "Biocompatible orthopedic bone-graft implants & dental remineralization, calcium-fortified foods & anti-caking spice powder, agricultural superphosphate fertilizers, and fine bone-china porcelain.",
+      safety: "Completely biocompatible and food-safe."
+    },
+    {
+      id: "K2SO4", formula: "K₂SO₄", name: "Potassium Sulfate", common: "Sulfate of Potash (SOP)", hi: "पोटैशियम सल्फेट",
+      elements: { K: 2, S: 1, O: 4 }, cat: "Sulfate Salt", bond: "Ionic", geometry: "Orthorhombic",
+      mp: 1342, bp: 1962, ph: "Neutral (pH 7.0)",
+      formationEq: "2KOH(aq) + H₂SO₄(aq) → K₂SO₄(aq) + 2H₂O(l)",
+      conditions: { minT: 273, maxT: 1200, env: ["aqueous", "acidic", "alkaline"], note: "Non-hygroscopic high-purity potassium salt." },
+      uses: "Premium chloride-free agricultural fertilizer for sensitive crops (fruits, potatoes, tobacco, coffee), glass manufacture, artillery flash suppressor, and analytical Kjeldahl nitrogen digestion.",
+      safety: "Non-toxic and safe."
+    },
+    {
+      id: "PbSO4", formula: "PbSO₄", name: "Lead(II) Sulfate", common: "Anglesite", hi: "लेड सल्फेट",
+      elements: { Pb: 1, S: 1, O: 4 }, cat: "Insoluble Sulfate", bond: "Ionic", geometry: "Orthorhombic",
+      mp: 1360, bp: 1443, ph: "Insoluble",
+      formationEq: "Pb(s) + PbO₂(s) + 2H₂SO₄(aq) —(Battery Discharge)→ 2PbSO₄(s) + 2H₂O(l)",
+      conditions: { minT: 240, maxT: 350, env: ["aqueous", "acidic", "electrolysis"], note: "Forms reversibly on BOTH plates when a car lead-acid battery discharges, and converts back to Pb + PbO₂ when recharging!" },
+      uses: "Reversible energy-storage chemistry powering automotive starter batteries and backup UPS power banks worldwide.",
+      safety: "Toxic lead compound; recycle spent batteries properly."
+    },
+    {
+      id: "Ag2S", formula: "Ag₂S", name: "Silver Sulfide", common: "Silver Tarnish / Acanthite", hi: "सिल्वर सल्फाइड",
+      elements: { Ag: 2, S: 1 }, cat: "Sulfide Semiconductor", bond: "Covalent / Ionic", geometry: "Monoclinic",
+      mp: 1109, bp: 1200, ph: "Insoluble",
+      formationEq: "4Ag(s) + 2H₂S(g) + O₂(g) → 2Ag₂S(s) + 2H₂O(l)",
+      conditions: { minT: 273, maxT: 900, env: ["air", "aqueous"], note: "The black tarnish coating antique silverware (removable electrochemically with Al foil + hot NaHCO₃ solution!)." },
+      uses: "Photosensitive infrared detectors, ductile room-temperature inorganic semiconductors (surprisingly bends like metal!), and antique niello jewelry inlay.",
+      safety: "Virtually insoluble and low toxicity."
+    },
     {
       id: "Na2O2_dummy_placeholder_skip", skip: true
     }
