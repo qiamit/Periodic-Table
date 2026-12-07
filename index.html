@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QI Periodic Table</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Single-Row Top Navigation Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="brandHome" role="button" tabindex="0">
+        <div class="brand-logo" aria-hidden="true">
+          <span class="atom-ring r1"></span>
+          <span class="atom-ring r2"></span>
+          <span class="atom-core"></span>
+        </div>
+        <h1 id="txtAppTitle">QI Periodic Table</h1>
+      </div>
+
+      <!-- Unified View Switcher Dropdown (Periodic Table Default) -->
+      <div class="dropdown-wrap" id="viewDropdownWrap">
+        <button type="button" class="dropdown-trigger nav-dropdown-trigger" id="viewDropdownBtn" aria-haspopup="listbox" aria-expanded="false">
+          <span id="viewDropdownIcon">⚛️</span>
+          <span id="viewDropdownLabel">Periodic Table</span>
+          <span class="nav-badge" id="labCountBadge" title="Items in Reaction Lab">3</span>
+          <span class="dd-caret">▾</span>
+        </button>
+        <div class="dropdown-menu hidden" id="viewDropdownMenu" role="listbox">
+          <button type="button" class="dd-option active" data-view="table" id="navTable">
+            <span class="dd-opt-left"><span>⚛️</span> <span id="txtTabTable">Periodic Table</span></span>
+            <span class="dd-check">✓</span>
+          </button>
+          <button type="button" class="dd-option" data-view="lab" id="navLab">
+            <span class="dd-opt-left"><span>🧪</span> <span id="txtTabLab">Compound &amp; Reaction Lab</span></span>
+            <span class="nav-badge small" id="labCountBadgeMenu">3</span>
+          </button>
+          <button type="button" class="dd-option" data-view="compare" id="navCompare">
+            <span class="dd-opt-left"><span>⚖️</span> <span id="txtTabCompare">Compare Elements</span></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Inline Search Bar on the Same Row -->
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="globalSearch" autocomplete="off" placeholder="Search element, symbol, #, or compound (NaOH, Fe)..." />
+        <div class="search-dropdown hidden" id="searchDropdown"></div>
+      </div>
+
+      <!-- Right Controls -->
+      <div class="topbar-actions">
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button class="lang-btn active" data-lang="en">EN</button>
+          <button class="lang-btn" data-lang="hi">हिन्दी</button>
+        </div>
+        <button class="icon-btn" id="themeToggle" title="Toggle Dark/Light Theme" aria-label="Toggle Theme">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- ==================== VIEW 1: PERIODIC TABLE ==================== -->
+    <section id="viewTable" class="view-section active">
+      <!-- Single-Row Compact Temperature, Presets & States Bar -->
+      <div class="control-deck compact-deck glass-card">
+        <div class="deck-single-row">
+          <!-- Temp Input + Unit -->
+          <div class="compact-temp-box" title="Current Temperature">
+            <span class="temp-badge-icon small">🌡️</span>
+            <input type="number" id="tempNumberInput" class="temp-num-input compact" value="298" step="1" aria-label="Temperature value" />
+            <div class="unit-toggle compact" role="group" aria-label="Temperature Unit">
+              <button class="unit-btn active" data-unit="K">K</button>
+              <button class="unit-btn" data-unit="C">°C</button>
+              <button class="unit-btn" data-unit="F">°F</button>
+            </div>
+          </div>
+
+          <!-- Thermal Slider -->
+          <div class="compact-slider-wrap">
+            <input type="range" id="tempSlider" class="thermal-slider" min="0" max="1000" value="298" aria-label="Temperature Slider" />
+            <span class="temp-secondary-inline" id="tempSecondaryReadout">24.9°C • 76.7°F</span>
+          </div>
+
+          <!-- Temperature Presets Dropdown (Default: Room Temp 298 K) -->
+          <div class="dropdown-wrap" id="presetDropdownWrap">
+            <button type="button" class="dropdown-trigger" id="presetDropdownBtn" aria-haspopup="listbox" aria-expanded="false">
+              <span>⚡</span>
+              <span id="presetDropdownLabel">Room Temp (298 K)</span>
+              <span class="dd-caret">▾</span>
+            </button>
+            <div class="dropdown-menu align-right hidden" id="presetDropdownMenu" role="listbox">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- States Dropdown (Solid / Liquid / Gas / Unknown with Live Counts) -->
+          <div class="dropdown-wrap" id="stateDropdownWrap">
+            <button type="button" class="dropdown-trigger state-dd-trigger" id="stateDropdownBtn" aria-haspopup="listbox" aria-expanded="false">
+              <span class="mini-dots-cluster" aria-hidden="true">
+                <i class="dot-s"></i><i class="dot-l"></i><i class="dot-g"></i>
+              </span>
+              <span id="stateDropdownLabel">States</span>
+              <span class="dd-caret">▾</span>
+            </button>
+            <div class="dropdown-menu align-right hidden" id="stateDropdownMenu" role="listbox">
+              <button type="button" class="dd-option active" data-state-filter="" id="optStateAll">
+                <span class="dd-opt-left"><span id="txtAllStates">All States</span></span>
+                <strong class="dd-count">118</strong>
+              </button>
+              <button type="button" class="dd-option" data-state-filter="solid">
+                <span class="dd-opt-left"><span class="st-dot dot-s"></span> <span id="txtSolidLabel">Solid</span></span>
+                <strong class="dd-count st-c-solid" id="cntSolid">96</strong>
+              </button>
+              <button type="button" class="dd-option" data-state-filter="liquid">
+                <span class="dd-opt-left"><span class="st-dot dot-l"></span> <span id="txtLiquidLabel">Liquid</span></span>
+                <strong class="dd-count st-c-liquid" id="cntLiquid">4</strong>
+              </button>
+              <button type="button" class="dd-option" data-state-filter="gas">
+                <span class="dd-opt-left"><span class="st-dot dot-g"></span> <span id="txtGasLabel">Gas</span></span>
+                <strong class="dd-count st-c-gas" id="cntGas">11</strong>
+              </button>
+              <button type="button" class="dd-option" data-state-filter="unknown">
+                <span class="dd-opt-left"><span class="st-dot dot-u"></span> <span id="txtUnknownLabel">Unknown</span></span>
+                <strong class="dd-count st-c-unknown" id="cntUnknown">7</strong>
+              </button>
+            </div>
+          </div>
+
+          <!-- Compact Color Mode Toggle -->
+          <div class="view-mode-toggle compact">
+            <button class="mode-btn active" data-color-mode="category" id="btnModeCategory">Category</button>
+            <button class="mode-btn" data-color-mode="heatmap" id="btnModeHeatmap">Heatmap</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Category Filter Chips -->
+      <div class="category-bar" id="categoryBar"></div>
+
+      <!-- Periodic Table Scroll Wrapper -->
+      <div class="ptable-wrapper">
+        <div class="ptable-grid" id="ptableGrid">
+          <!-- 118 Element Tiles + f-block connectors rendered via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: COMPOUND & REACTION LAB ==================== -->
+    <section id="viewLab" class="view-section">
+      <div class="lab-hero glass-card">
+        <div class="lab-hero-text">
+          <h2 id="txtLabHeading">Compound &amp; Reaction Lab</h2>
+          <p id="txtLabSubheading" class="muted-small">Select 2, 3, or multiple Elements or Compounds — then tune Temperature &amp; Environmental Conditions to discover balanced equations, formed compounds, and their Purpose of Use!</p>
+        </div>
+        <div class="quick-presets-wrap">
+          <div class="section-micro-label" id="txtQuickExperiments">Quick Lab Experiments</div>
+          <div class="quick-presets-list" id="labPresetsList"></div>
+        </div>
+      </div>
+
+      <div class="lab-layout">
+        <!-- Left Panel: Chamber + Pickers -->
+        <aside class="lab-sidebar glass-card">
+          <div class="chamber-box">
+            <div class="chamber-header">
+              <h3 id="txtChamberTitle">Reaction Chamber (Selected Inputs)</h3>
+              <button class="text-btn danger" id="btnClearChamber">Clear All</button>
+            </div>
+            <div class="chamber-chips" id="chamberChips"></div>
+          </div>
+
+          <div class="picker-tabs">
+            <button class="picker-tab active" data-picker="elements" id="tabPickElements">Add Elements</button>
+            <button class="picker-tab" data-picker="compounds" id="tabPickCompounds">Add Compounds</button>
+          </div>
+
+          <div class="picker-search-box">
+            <input type="text" id="pickerSearch" placeholder="Filter elements or compounds..." autocomplete="off" />
+          </div>
+
+          <div class="picker-grid" id="pickerGrid"></div>
+        </aside>
+
+        <!-- Right Panel: Conditions + Results -->
+        <div class="lab-workspace">
+          <!-- Temperature & Environment Controls -->
+          <div class="lab-conditions glass-card">
+            <div class="cond-block">
+              <div class="cond-title-row">
+                <span class="cond-title" id="txtLabTempTitle">🌡️ Reaction Temperature</span>
+                <div class="lab-temp-readout">
+                  <input type="number" id="labTempInput" class="temp-num-input small" value="298" />
+                  <span class="unit-label" id="labTempUnitLabel">K</span>
+                  <span class="regime-badge" id="labRegimeBadge">Ambient</span>
+                </div>
+              </div>
+              <input type="range" id="labTempSlider" class="thermal-slider" min="0" max="3500" value="298" />
+              <div class="mini-presets" id="labTempPresets">
+                <button class="mini-chip" data-k="200">200 K</button>
+                <button class="mini-chip" data-k="298">298 K (Room)</button>
+                <button class="mini-chip" data-k="360">360 K (Hot Aq)</button>
+                <button class="mini-chip" data-k="520">520 K</button>
+                <button class="mini-chip" data-k="720">720 K (Catalytic)</button>
+                <button class="mini-chip" data-k="950">950 K (Furnace)</button>
+                <button class="mini-chip" data-k="1300">1300 K (Kiln/Arc)</button>
+                <button class="mini-chip" data-k="2200">2200 K (Extreme)</button>
+              </div>
+            </div>
+
+            <div class="cond-block">
+              <div class="cond-title" id="txtLabEnvTitle">🌍 Environmental Conditions (Select 1 or more)</div>
+              <div class="env-pills" id="labEnvPills"></div>
+            </div>
+          </div>
+
+          <!-- Dynamic Lab Results -->
+          <div id="labResultsArea" class="lab-results"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: COMPARE ELEMENTS ==================== -->
+    <section id="viewCompare" class="view-section">
+      <div class="compare-header glass-card">
+        <div>
+          <h2 id="txtCompareHeading">Side-by-Side Element Comparison</h2>
+          <p id="txtCompareDesc" class="muted-small">Select up to 4 elements to compare atomic properties, melting/boiling ranges, electronegativity, and live state at current temperature.</p>
+        </div>
+        <div class="compare-controls">
+          <select id="compareSelect" class="styled-select"></select>
+          <button class="text-btn danger" id="btnClearCompare">Reset</button>
+        </div>
+      </div>
+      <div id="compareGrid" class="compare-grid"></div>
+    </section>
+  </main>
+
+  <!-- ==================== ELEMENT ENCYCLOPEDIA MODAL ==================== -->
+  <div class="modal-backdrop hidden" id="elementModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalElName">
+    <div class="modal-shell glass-card">
+      <div class="modal-top-bar">
+        <div class="modal-nav-arrows">
+          <button class="icon-btn" id="btnPrevEl" title="Previous Element (←)">←</button>
+          <button class="icon-btn" id="btnNextEl" title="Next Element (→)">→</button>
+        </div>
+        <div class="modal-top-actions">
+          <button class="action-pill primary" id="modalAddLabBtn">🧪 Add to Reaction Lab</button>
+          <button class="action-pill" id="modalCompareBtn">⚖️ Compare</button>
+          <button class="icon-btn close-btn" id="btnCloseModal" aria-label="Close">✕</button>
+        </div>
+      </div>
+
+      <div class="modal-hero" id="modalHero"></div>
+
+      <div class="modal-tabs" id="modalTabs">
+        <button class="modal-tab active" data-mtab="overview" id="mTabOverview">Overview &amp; Thermal State</button>
+        <button class="modal-tab" data-mtab="molecular" id="mTabMolecular">Atomic &amp; Molecular History</button>
+        <button class="modal-tab" data-mtab="history" id="mTabHistory">Discovery &amp; Etymology</button>
+        <button class="modal-tab" data-mtab="compounds" id="mTabCompounds">Compounds &amp; Uses</button>
+      </div>
+
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Scripts (works seamlessly over both http:// and file://) -->
+  <script src="js/elements-data.js"></script>
+  <script src="js/elements-history.js"></script>
+  <script src="js/compounds-db.js"></script>
+  <script src="js/reactions-engine.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/bohr-renderer.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
