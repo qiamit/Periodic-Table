@@ -818,6 +818,7 @@ input, select { font-family: inherit; color: inherit; }
   justify-content: space-between;
   padding: 12px 18px;
   border-bottom: 1px solid var(--border-subtle);
+  flex-shrink: 0;
 }
 .modal-nav-arrows, .modal-top-actions { display: flex; align-items: center; gap: 8px; }
 
@@ -842,6 +843,7 @@ input, select { font-family: inherit; color: inherit; }
   gap: 18px;
   padding: 16px 20px;
   background: linear-gradient(120deg, rgba(56, 189, 248, 0.08), transparent);
+  flex-shrink: 0;
 }
 .modal-el-card {
   width: 104px;
@@ -894,20 +896,22 @@ input, select { font-family: inherit; color: inherit; }
 
 .modal-tabs {
   display: flex;
-  gap: 4px;
-  padding: 0 20px;
+  gap: 2px;
+  padding: 0 18px;
   border-bottom: 1px solid var(--border-subtle);
   overflow-x: auto;
+  flex-shrink: 0;
 }
 .modal-tab {
   border: none;
   background: transparent;
-  padding: 11px 14px;
-  font-size: 0.84rem;
+  padding: 10px 11px;
+  font-size: 0.81rem;
   font-weight: 700;
   color: var(--text-secondary);
   border-bottom: 2.5px solid transparent;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 .modal-tab:hover { color: var(--text-primary); }
 .modal-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
@@ -915,7 +919,8 @@ input, select { font-family: inherit; color: inherit; }
 .modal-body {
   padding: 18px 20px 24px;
   overflow-y: auto;
-  flex: 1;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 /* Phase Ruler */
@@ -936,7 +941,7 @@ input, select { font-family: inherit; color: inherit; }
   border-radius: 999px;
   background: rgba(148, 163, 184, 0.15);
   overflow: visible;
-  margin: 16px 0 10px;
+  margin: 26px 0 10px;
 }
 .pr-seg { position: absolute; top: 0; bottom: 0; }
 .pr-seg:first-child { border-radius: 999px 0 0 999px; }
