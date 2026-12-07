@@ -6,9 +6,10 @@
       ".firebaserc",
       ".gitignore",
       "README.md",
+      ".git/**",
+      ".github/**",
       "**/.*",
-      "**/node_modules/**",
-      ".github/**"
+      "**/node_modules/**"
     ],
     "cleanUrls": true,
     "trailingSlash": false,
@@ -40,8 +41,7 @@
         "authorizedRedirectUris": [
           "https://periodic-table-a1b2c3.firebaseapp.com/__/auth/handler",
           "https://periodic-table-a1b2c3.web.app/__/auth/handler",
-          "http://localhost:8765",
-          "http://127.0.0.1:8765"
+          "http://localhost:8765"
         ]
       }
     }
