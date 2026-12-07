@@ -99,6 +99,7 @@
       txtTabTable: "tabTable",
       txtTabLab: "tabLab",
       txtTabCompare: "tabCompare",
+      txtSignInBtn: "signInBtn",
       txtAllStates: "allStates",
       txtSolidLabel: "solid",
       txtLiquidLabel: "liquid",
@@ -412,6 +413,9 @@
     document.body.classList.add("modal-open");
 
     renderElementModal();
+    if (PT.firebase && PT.firebase.trackEvent) {
+      PT.firebase.trackEvent("view_element", { symbol: el.sym, atomic_number: el.z });
+    }
   }
 
   function closeElementModal() {
@@ -1218,6 +1222,9 @@
       renderCompareView();
     }
     window.scrollTo({ top: 0, behavior: "smooth" });
+    if (PT.firebase && PT.firebase.trackEvent) {
+      PT.firebase.trackEvent("switch_view", { view: viewName });
+    }
   }
 
   // ==================== EVENT LISTENERS ====================
@@ -1516,6 +1523,23 @@
     updateLabBadge();
     bindEvents();
   }
+
+  // Expose Lab snapshot hooks for Firebase Account Saved Experiments
+  PT.getLabSnapshot = function () {
+    return {
+      items: state.labItems.map(i => ({ ...i })),
+      tempK: state.labTempK,
+      envs: [...state.labEnvs]
+    };
+  };
+
+  PT.loadLabSnapshot = function (snap) {
+    if (!snap) return;
+    if (Array.isArray(snap.items)) state.labItems = snap.items.map(i => ({ ...i }));
+    if (typeof snap.tempK === "number") state.labTempK = snap.tempK;
+    if (Array.isArray(snap.envs) && snap.envs.length > 0) state.labEnvs = [...snap.envs];
+    switchView("lab");
+  };
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", init);

@@ -1618,6 +1618,215 @@ input, select { font-family: inherit; color: inherit; }
 .cmp-extra code { color: var(--accent); font-weight: 700; }
 .cmp-actions { display: flex; justify-content: space-between; align-items: center; }
 
+/* ==================== FIREBASE WEB AUTH UI ==================== */
+.auth-header-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #06131f;
+  font-size: 0.8rem;
+  font-weight: 800;
+  white-space: nowrap;
+  transition: filter 0.16s, transform 0.14s;
+}
+[data-theme="light"] .auth-header-btn { color: #ffffff; }
+.auth-header-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+.user-menu-trigger { padding: 0 10px 0 4px; gap: 7px; }
+.user-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), #8b5cf6);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.user-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.user-name-short { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.user-dropdown-menu { min-width: 280px; padding: 0; overflow: hidden; }
+.um-header {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: var(--bg-elevated);
+}
+.um-header strong { font-size: 0.88rem; }
+.um-header small { font-size: 0.74rem; color: var(--text-secondary); word-break: break-all; }
+
+.um-section { padding: 10px 12px; border-bottom: 1px solid var(--border-subtle); }
+.um-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
+}
+.saved-labs-list { display: flex; flex-direction: column; gap: 4px; max-height: 150px; overflow-y: auto; }
+.dd-empty-saved { font-size: 0.76rem; color: var(--text-muted); padding: 6px 2px; }
+.saved-lab-row { display: flex; align-items: center; gap: 4px; }
+.saved-lab-load {
+  flex: 1;
+  border: none;
+  background: var(--bg-elevated);
+  padding: 6px 8px;
+  border-radius: 6px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.saved-lab-load:hover { color: var(--accent); }
+.saved-lab-del {
+  border: none;
+  background: transparent;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+.saved-lab-del:hover { background: rgba(239, 68, 68, 0.16); color: var(--danger); }
+
+.um-footer { padding: 6px; }
+.dd-option.danger-opt { color: var(--danger); }
+.dd-option.danger-opt:hover { background: rgba(239, 68, 68, 0.12); }
+
+/* Auth Modal */
+.auth-modal-shell {
+  width: 100%;
+  max-width: 420px;
+  background: var(--bg-surface-solid);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-lg);
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.auth-modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.auth-modal-head h3 { margin: 0 0 3px; font-size: 1.12rem; font-weight: 800; }
+
+.auth-mode-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+}
+.auth-mode-tab {
+  border: none;
+  background: transparent;
+  padding: 7px;
+  border-radius: 7px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+.auth-mode-tab.active { background: var(--accent); color: #06131f; }
+[data-theme="light"] .auth-mode-tab.active { color: #ffffff; }
+
+.auth-feedback {
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  color: #fca5a5;
+}
+[data-theme="light"] .auth-feedback { color: #b91c1c; }
+.auth-feedback.success {
+  background: rgba(34, 197, 94, 0.14);
+  border-color: rgba(34, 197, 94, 0.4);
+  color: #4ade80;
+}
+[data-theme="light"] .auth-feedback.success { color: #15803d; }
+
+.auth-google-btn {
+  width: 100%;
+  height: 42px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  transition: border-color 0.16s, background 0.16s;
+}
+.auth-google-btn:hover { border-color: var(--accent); }
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+.auth-divider::before, .auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border-subtle);
+}
+
+.auth-form { display: flex; flex-direction: column; gap: 10px; }
+.auth-field { display: flex; flex-direction: column; gap: 4px; }
+.auth-field label { font-size: 0.76rem; font-weight: 700; color: var(--text-secondary); }
+.auth-field input {
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  font-size: 0.86rem;
+  outline: none;
+}
+.auth-field input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-glow); }
+
+.auth-submit-btn {
+  height: 40px;
+  margin-top: 4px;
+  border: none;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #06131f;
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+[data-theme="light"] .auth-submit-btn { color: #ffffff; }
+.auth-submit-btn:hover { filter: brightness(1.08); }
+
+.auth-footer-links {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 4px;
+}
+
 /* ==================== RESPONSIVE ==================== */
 @media (max-width: 1100px) {
   .lab-layout { grid-template-columns: 1fr; }

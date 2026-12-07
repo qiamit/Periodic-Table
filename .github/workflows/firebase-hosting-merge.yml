@@ -1,0 +1,19 @@
+# Auto-deploy QI Periodic Table to Firebase Hosting on push to main
+name: Deploy to Firebase Hosting on merge
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build_and_deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_PERIODIC_TABLE_A1B2C3 }}
+          channelId: live
+          projectId: periodic-table-a1b2c3
